@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, Bestie! ✨</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0c20, #15102a, #241442);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        /* Background Sparkles/Confetti Container */
+        #confetti-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Glassmorphism Card Container */
+        .card-container {
+            position: relative;
+            width: 380px;
+            height: 580px; /* Increased height to fit larger images */
+            z-index: 10;
+            transition: transform 0.8s ease;
+        }
+
+        /* The Main Glass Card */
+        .glass-card {
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            text-align: center;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        /* Card Content States */
+        .card-front, .card-inside, .card-gallery {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.6s ease-in-out;
+        }
+
+        /* Initial States for hidden pages */
+        .card-inside, .card-gallery {
+            opacity: 0;
+            transform: scale(0.9) translateY(20px);
+            pointer-events: none;
+        }
+
+        /* Page 1 (Front) Active State */
+        .card-container.step-1 .card-front {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+        }
+
+        /* Transition transitions for hiding Page 1 */
+        .card-container:not(.step-1) .card-front {
+            opacity: 0;
+            transform: scale(0.9) translateY(-20px);
+            pointer-events: none;
+        }
+
+        /* Page 2 (Inside Text) Active State */
+        .card-container.step-2 .card-inside {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+        }
+        .card-container:not(.step-2) .card-inside {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Page 3 (Photo Gallery) Active State */
+        .card-container.step-3 .card-gallery {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+        }
+
+        /* Typography & Neon Accents */
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #ff758c, #ff7eb3, #fe91ca);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 2px 10px rgba(255, 117, 140, 0.3));
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            color: #fe91ca;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #e0e0ff;
+            margin-bottom: 15px;
+        }
+
+        /* Decorative Elements */
+        .cake-emoji {
+            font-size: 4.5rem;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Friend's Photo Styling */
+        .friend-photo {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 3px solid #ff7eb3;
+            object-fit: cover;
+            margin-bottom: 15px;
+            box-shadow: 0 0 20px rgba(255, 117, 140, 0.6);
+        }
+
+        /* --- Updated Photo Gallery Page Layout --- */
+        .gallery-grid {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            margin-bottom: 20px;
+            height: 360px; /* Increased height significantly */
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 10px 5px;
+            scroll-snap-type: x mandatory;
+        }
+
+        /* Custom subtle scrollbar */
+        .gallery-grid::-webkit-scrollbar {
+            height: 5px;
+        }
+        .gallery-grid::-webkit-scrollbar-thumb {
+            background: rgba(255, 126, 179, 0.6);
+            border-radius: 10px;
+        }
+        .gallery-grid::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        /* Wrapper for image and popup comment */
+        .gallery-item-wrapper {
+            flex: 0 0 85%;
+            height: 100%;
+            position: relative;
+            scroll-snap-align: center;
+            border-radius: 16px;
+            overflow: hidden; /* Keeps the popup inside the border */
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            background: rgba(0, 0, 0, 0.2); /* Dark backdrop if image doesn't fill completely */
+        }
+
+        .gallery-item-wrapper:hover {
+            transform: scale(1.02);
+            border-color: #ff7eb3;
+        }
+
+        .gallery-item {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* Changed to contain so the whole pic adjusts completely */
+        }
+
+        /* The popping comment style */
+        .image-comment {
+            position: absolute;
+            bottom: -60px; /* Start hidden below the image */
+            left: 0;
+            width: 100%;
+            background: rgba(255, 126, 179, 0.85); /* Theme pink color with transparency */
+            backdrop-filter: blur(4px);
+            color: white;
+            padding: 12px 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-align: center;
+            transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Bouncy pop animation */
+        }
+
+        /* Class added via JavaScript when swiped into view */
+        .gallery-item-wrapper.show-comment .image-comment {
+            bottom: 0; /* Pops up to the bottom of the image */
+        }
+
+        /* Interactive Buttons */
+        .btn {
+            background: linear-gradient(45deg, #ff758c, #ff7eb3);
+            border: none;
+            padding: 12px 28px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 117, 140, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 117, 140, 0.6);
+        }
+
+        .btn-back {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            margin-top: 5px;
+            padding: 8px 20px;
+            font-size: 0.85rem;
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Confetti Particle Styling */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #fff;
+            border-radius: 50%;
+            animation: fall linear infinite;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-5vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="confetti-container"></div>
+
+    <div class="card-container step-1" id="birthdayCard">
+        <div class="glass-card">
+            
+            <div class="card-front">
+                <div class="cake-emoji">🎂</div>
+                <h1>Happy Birthday!</h1>
+                <p>To my absolute favorite human, the sweetest friend, and the brightest soul ✨</p>
+                <button class="btn" onclick="changePage(2)">Something for You !🎁</button>
+            </div>
+
+            <div class="card-inside">
+                <h2>To My Best Friend ❤️</h2>
+                <p>Thank you for all the endless laughs, late-night talks, and being the truest friend I could ever ask for. May your day be as incredibly beautiful as your soul is! 🌸✨</p>
+                <p style="font-weight: bold; color: #ff7eb3; margin-bottom: 10px;">Cheers to another amazing year of making memories !</p>
+                
+                <div style="display: flex; gap: 10px; flex-direction: column; align-items: center; width: 100%;">
+                    <button class="btn" onclick="changePage(3)">SLAYYY QUEEN 💖🤞📸</button>
+                    <button class="btn btn-back" onclick="changePage(1)">Back</button>
+                </div>
+            </div>
+
+            <div class="card-gallery">
+                <h2>💖</h2>
+                <p>Arey madam Swipe tw krain😍..!</p>
+                
+                <div class="gallery-grid" id="galleryGrid">
+                    <div class="gallery-item-wrapper">
+                        <img src="sms-click3.jpeg" alt="Memory 1" class="gallery-item">
+                        <div class="image-comment">Always Slaying! ✨</div>
+                    </div>
+                    <div class="gallery-item-wrapper">
+                        <img src="sms-click2.jpeg" alt="Memory 2" class="gallery-item">
+                        <div class="image-comment">Girl is Dangerous🔫🔥</div>
+                    </div>
+                    <div class="gallery-item-wrapper">
+                        <img src="sms-clicks.jpeg" alt="Memory 3" class="gallery-item">
+                        <div class="image-comment">Gorgeous🤞</div>
+                    </div>
+                    <div class="gallery-item-wrapper">
+                        <img src="img1.jpeg" alt="Memory 4" class="gallery-item">
+                        <div class="image-comment">Prettiest 🌺</div>
+                    </div>
+                </div>
+
+                <button class="btn btn-back" onclick="changePage(2)">Go Back</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Smoothly step between page 1, 2, and 3
+        function changePage(step) {
+            const card = document.getElementById('birthdayCard');
+            card.classList.remove('step-1', 'step-2', 'step-3');
+            card.classList.add('step-' + step);
+        }
+
+        // Generate dynamic floating confetti/stars
+        function createConfetti() {
+            const container = document.getElementById('confetti-container');
+            const colors = ['#ff758c', '#ff7eb3', '#fe91ca', '#fff', '#8a2be2', '#00f2fe'];
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's'; 
+                confetti.style.animationDelay = Math.random() * 5 + 's';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.width = confetti.style.height = (Math.random() * 6 + 6) + 'px';
+                
+                if (Math.random() > 0.5) {
+                    confetti.style.borderRadius = '0%';
+                }
+                
+                container.appendChild(confetti);
+            }
+        }
+
+        createConfetti();
+
+        // Setup Intersection Observer to pop comments when an image is swiped into view
+        const galleryWrappers = document.querySelectorAll('.gallery-item-wrapper');
+        const galleryGrid = document.getElementById('galleryGrid');
+
+        const observerOptions = {
+            root: galleryGrid,
+            rootMargin: '0px',
+            threshold: 0.6 // Pops up when 60% of the image is visible in the container
+        };
+
+        const swipeObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('show-comment');
+                } else {
+                    entry.target.classList.remove('show-comment');
+                }
+            });
+        }, observerOptions);
+
+        galleryWrappers.forEach(wrapper => {
+            swipeObserver.observe(wrapper);
+        });
+    </script>
+</body>
+</html>
